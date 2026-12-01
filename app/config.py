@@ -8,6 +8,7 @@ def _normalize_db_url(url: str | None) -> str | None:
     """Normalisasi prefix postgres:// menjadi postgresql:// untuk SQLAlchemy."""
     if not url:
         return None
+    url = url.strip().strip("'\"")
     if url.startswith("postgres://"):
         return url.replace("postgres://", "postgresql://", 1)
     return url

@@ -16,8 +16,12 @@ def create_app(config_class=Config) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
 
-    # Pastikan folder instance ada untuk SQLite lokal
-    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    # Pastikan folder instance ada hanya untuk SQLite lokal (Vercel filesystem bersifat read-only)
+    if not app.config.get("IS_PROD"):
+        try:
+            Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
 
     # Hormati header X-Forwarded-Proto dari reverse proxy (Render/Nginx)
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
