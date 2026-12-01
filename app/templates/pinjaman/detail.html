@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Detail Pinjaman {{ pinjaman.kode_pinjaman }}{% endblock %}
+{% block page_title %}Detail Pinjaman{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <h5 class="fw-bold mb-1">{{ pinjaman.kode_pinjaman }} - {{ pinjaman.anggota.nama }}</h5>
+        <div class="text-muted small">
+          Pokok: {{ pinjaman.jumlah_pokok|rupiah }} | Tenor: {{ pinjaman.tenor_bulan }} bulan | Bunga: {{ pinjaman.bunga_persen_per_bulan }}%/bln
+        </div>
+        <div class="text-muted small">
+          Total Tagihan: <strong>{{ pinjaman.total_tagihan|rupiah }}</strong> | Sisa Tagihan: <strong class="text-danger">{{ pinjaman.sisa_tagihan|rupiah }}</strong>
+        </div>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="badge bg-primary fs-6">{{ pinjaman.status|upper }}</span>
+        {% if pinjaman.status == 'pending' and current_user.role == 'admin' %}
+        <form method="post" action="{{ url_for('pinjaman.setujui', pinjaman_id=pinjaman.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-success btn-sm">Setujui Pinjaman</button>
+        </form>
+        <form method="post" action="{{ url_for('pinjaman.tolak', pinjaman_id=pinjaman.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Jadwal & Pembayaran Angsuran</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Ke</th><th>Jatuh Tempo</th><th>Pokok</th><th>Bunga</th><th>Denda</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for a in pinjaman.angsuran_list %}
+        {% set denda_tampil = estimasi_denda[a.id] %}
+        <tr>
+          <td>{{ a.angsuran_ke }}</td>
+          <td class="{% if a.status == 'belum_bayar' and a.jatuh_tempo < today %}text-danger fw-bold{% endif %}">{{ a.jatuh_tempo.strftime('%d-%m-%Y') }}</td>
+          <td>{{ a.pokok_tagihan|rupiah }}</td>
+          <td>{{ a.bunga_tagihan|rupiah }}</td>
+          <td>{{ denda_tampil|rupiah }}</td>
+          <td class="fw-semibold">{{ (a.pokok_tagihan + a.bunga_tagihan + denda_tampil)|rupiah }}</td>
+          <td><span class="badge bg-{{ 'success' if a.status == 'lunas' else 'warning' }}">{{ a.status }}</span></td>
+          <td>
+            {% if a.status == 'belum_bayar' and pinjaman.status == 'disetujui' %}
+            <form method="post" action="{{ url_for('pinjaman.bayar_angsuran', angsuran_id=a.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-success">Bayar</button>
+            </form>
+            {% elif a.status == 'lunas' %}
+            <a href="{{ url_for('pinjaman.bukti_angsuran', angsuran_id=a.id) }}" class="btn btn-sm btn-outline-secondary">Bukti</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Jadwal angsuran dibuat otomatis setelah pinjaman disetujui admin.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

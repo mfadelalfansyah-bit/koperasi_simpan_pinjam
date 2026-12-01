@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Anggota{% endblock %}
+{% block page_title %}Manajemen Anggota{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <form method="get" class="d-flex gap-2 flex-wrap">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari nama / kode / NIK...">
+    <select name="status" class="form-select" style="width:auto;">
+      <option value="">Semua Status</option>
+      <option value="aktif" {% if status == 'aktif' %}selected{% endif %}>Aktif</option>
+      <option value="nonaktif" {% if status == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+    </select>
+    <button type="submit" class="btn btn-outline-primary">Cari</button>
+  </form>
+  <a href="{{ url_for('anggota.tambah') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Tambah Anggota</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Kode</th><th>Nama</th><th>No. HP</th><th>Total Simpanan</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for a in daftar %}
+        <tr>
+          <td><a href="{{ url_for('anggota.detail', anggota_id=a.id) }}" class="fw-semibold">{{ a.kode_anggota }}</a></td>
+          <td>{{ a.nama }}</td>
+          <td>{{ a.no_hp }}</td>
+          <td>{{ a.total_saldo|rupiah }}</td>
+          <td><span class="badge bg-{{ 'success' if a.status == 'aktif' else 'secondary' }}">{{ a.status }}</span></td>
+          <td class="d-flex gap-1">
+            <a href="{{ url_for('anggota.detail', anggota_id=a.id) }}" class="btn btn-sm btn-outline-info">Detail</a>
+            <a href="{{ url_for('anggota.ubah', anggota_id=a.id) }}" class="btn btn-sm btn-outline-warning">Ubah</a>
+            <form method="post" action="{{ url_for('anggota.toggle_status', anggota_id=a.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-{{ 'danger' if a.status == 'aktif' else 'success' }}">
+                {{ 'Nonaktifkan' if a.status == 'aktif' else 'Aktifkan' }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data anggota.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

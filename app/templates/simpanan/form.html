@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Catat Transaksi Simpanan{% endblock %}
+{% block page_title %}Catat Transaksi Simpanan{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width: 600px;">
+  <div class="card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Anggota Aktif</label>
+        <select name="anggota_id" class="form-select" required>
+          <option value="">-- Pilih Anggota --</option>
+          {% for a in anggota_list %}
+          <option value="{{ a.id }}">{{ a.kode_anggota }} - {{ a.nama }} (Saldo: {{ a.total_saldo|rupiah }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Jenis Simpanan</label>
+          <select name="jenis" class="form-select" required>
+            <option value="pokok">Simpanan Pokok</option>
+            <option value="wajib">Simpanan Wajib</option>
+            <option value="sukarela" selected>Simpanan Sukarela</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Tipe Transaksi</label>
+          <select name="tipe" class="form-select" required>
+            <option value="setor">Setoran</option>
+            <option value="tarik">Penarikan</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Nominal (Rp)</label>
+        <input type="number" name="nominal" class="form-control" min="1000" step="1000" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Keterangan</label>
+        <input type="text" name="keterangan" class="form-control" placeholder="Opsional">
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Simpan Transaksi</button>
+        <a href="{{ url_for('simpanan.list_simpanan') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

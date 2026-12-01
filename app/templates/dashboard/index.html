@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Koperasi Digital{% endblock %}
+{% block page_title %}Dashboard Koperasi{% endblock %}
+
+{% block content %}
+<!-- 5 Kartu Ringkasan -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Anggota Aktif</div>
+        <div class="fs-4 fw-bold text-primary mt-1">{{ anggota_aktif }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Total Simpanan</div>
+        <div class="fs-5 fw-bold text-success mt-1">{{ total_simpanan|rupiah }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Pinjaman Beredar</div>
+        <div class="fs-5 fw-bold text-warning mt-1">{{ pinjaman_beredar|rupiah }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Angsuran Bulan Ini</div>
+        <div class="fs-5 fw-bold text-info mt-1">{{ angsuran_bulan_ini|rupiah }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-xl">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Anggota Menunggak</div>
+        <div class="fs-4 fw-bold text-danger mt-1">{{ jumlah_menunggak }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grafik Chart.js -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Tren Simpanan vs Angsuran (6 Bulan Terakhir)</div>
+      <div class="card-body">
+        <canvas id="lineChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Komposisi Simpanan</div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="donutChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Pinjaman Disetujui per Bulan (6 Bulan Terakhir)</div>
+      <div class="card-body">
+        <canvas id="barChart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabel 5 Transaksi Terbaru & Daftar Penunggak -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>5 Transaksi Simpanan Terbaru</span>
+        <a href="{{ url_for('simpanan.list_simpanan') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Kode</th><th>Anggota</th><th>Jenis</th><th>Nominal</th></tr>
+          </thead>
+          <tbody>
+            {% for t in transaksi_terbaru %}
+            <tr>
+              <td><a href="{{ url_for('simpanan.bukti', simpanan_id=t.id) }}">{{ t.kode_transaksi }}</a></td>
+              <td>{{ t.anggota.nama }}</td>
+              <td><span class="badge bg-{{ 'success' if t.tipe == 'setor' else 'danger' }}">{{ t.tipe|upper }}</span> {{ t.jenis }}</td>
+              <td>{{ t.nominal|rupiah }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Belum ada transaksi.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>Daftar Anggota Menunggak</span>
+        <a href="{{ url_for('laporan.index') }}" class="btn btn-sm btn-outline-danger">Detail Tunggakan</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Anggota</th><th>Pinjaman</th><th>Jatuh Tempo</th><th>Tagihan</th></tr>
+          </thead>
+          <tbody>
+            {% for a in tunggakan_rows %}
+            <tr>
+              <td>{{ a.pinjaman.anggota.nama }}</td>
+              <td><a href="{{ url_for('pinjaman.detail', pinjaman_id=a.pinjaman_id) }}">{{ a.pinjaman.kode_pinjaman }} (#{{ a.angsuran_ke }})</a></td>
+              <td class="text-danger fw-semibold">{{ a.jatuh_tempo.strftime('%d-%m-%Y') }}</td>
+              <td>{{ (a.pokok_tagihan + a.bunga_tagihan)|rupiah }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-success py-3">Tidak ada angsuran menunggak.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const labelsBulan = {{ labels_bulan|tojson }};
+  const trenSimpanan = {{ tren_simpanan|tojson }};
+  const trenAngsuran = {{ tren_angsuran|tojson }};
+  const komposisiSimpanan = {{ komposisi_simpanan|tojson }};
+  const pinjamanPerBulan = {{ pinjaman_per_bulan|tojson }};
+
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: labelsBulan,
+      datasets: [
+        { label: 'Setoran Simpanan', data: trenSimpanan, borderColor: '#198754', backgroundColor: 'rgba(25,135,84,0.1)', tension: 0.3, fill: true },
+        { label: 'Pembayaran Angsuran', data: trenAngsuran, borderColor: '#0dcaf0', backgroundColor: 'rgba(13,202,240,0.1)', tension: 0.3, fill: true }
+      ]
+    }
+  });
+
+  new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Pokok', 'Wajib', 'Sukarela'],
+      datasets: [{ data: komposisiSimpanan, backgroundColor: ['#0d6efd', '#198754', '#ffc107'] }]
+    }
+  });
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: labelsBulan,
+      datasets: [{ label: 'Pinjaman Disetujui (Rp)', data: pinjamanPerBulan, backgroundColor: '#6610f2', borderRadius: 6 }]
+    }
+  });
+</script>
+{% endblock %}

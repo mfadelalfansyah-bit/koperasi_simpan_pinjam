@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Daftar Pinjaman{% endblock %}
+{% block page_title %}Pinjaman & Angsuran{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <form method="get" class="d-flex gap-2">
+    <select name="status" class="form-select" style="width:auto;">
+      <option value="">Semua Status</option>
+      <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="disetujui" {% if status == 'disetujui' %}selected{% endif %}>Disetujui</option>
+      <option value="lunas" {% if status == 'lunas' %}selected{% endif %}>Lunas</option>
+      <option value="ditolak" {% if status == 'ditolak' %}selected{% endif %}>Ditolak</option>
+    </select>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+  </form>
+  <a href="{{ url_for('pinjaman.ajukan') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Ajukan Pinjaman</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Kode</th><th>Anggota</th><th>Pokok</th><th>Tenor</th><th>Total Tagihan</th><th>Sisa Tagihan</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for p in daftar %}
+        <tr>
+          <td class="fw-semibold">{{ p.kode_pinjaman }}</td>
+          <td>{{ p.anggota.nama }}</td>
+          <td>{{ p.jumlah_pokok|rupiah }}</td>
+          <td>{{ p.tenor_bulan }} bln ({{ p.bunga_persen_per_bulan }}%)</td>
+          <td>{{ p.total_tagihan|rupiah }}</td>
+          <td>{{ p.sisa_tagihan|rupiah }}</td>
+          <td>
+            {% set badge = {'pending':'warning', 'disetujui':'primary', 'lunas':'success', 'ditolak':'danger'}.get(p.status, 'secondary') %}
+            <span class="badge bg-{{ badge }}">{{ p.status }}</span>
+          </td>
+          <td><a href="{{ url_for('pinjaman.detail', pinjaman_id=p.id) }}" class="btn btn-sm btn-outline-primary">Detail</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data pinjaman.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

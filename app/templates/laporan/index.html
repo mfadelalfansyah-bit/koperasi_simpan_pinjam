@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Laporan Koperasi{% endblock %}
+{% block page_title %}Laporan & Export CSV{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{{ url_for('laporan.export_simpanan') }}" class="btn btn-outline-success"><i class="bi bi-filetype-csv me-1"></i>Export Simpanan (.csv)</a>
+  <a href="{{ url_for('laporan.export_pinjaman') }}" class="btn btn-outline-primary"><i class="bi bi-filetype-csv me-1"></i>Export Pinjaman (.csv)</a>
+  <a href="{{ url_for('laporan.export_tunggakan') }}" class="btn btn-outline-danger"><i class="bi bi-filetype-csv me-1"></i>Export Tunggakan (.csv)</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Rekap Simpanan Anggota</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light"><tr><th>Kode</th><th>Nama</th><th>Pokok</th><th>Wajib</th><th>Sukarela</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for a in rekap_anggota %}
+        <tr>
+          <td>{{ a.kode_anggota }}</td>
+          <td>{{ a.nama }}</td>
+          <td>{{ a.saldo_pokok|rupiah }}</td>
+          <td>{{ a.saldo_wajib|rupiah }}</td>
+          <td>{{ a.saldo_sukarela|rupiah }}</td>
+          <td class="fw-bold">{{ a.total_saldo|rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold text-danger">Daftar Tunggakan Angsuran</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light"><tr><th>Kode</th><th>Anggota</th><th>Jatuh Tempo</th><th>Terlambat</th><th>Tagihan</th></tr></thead>
+      <tbody>
+        {% for t in tunggakan %}
+        <tr>
+          <td>{{ t.kode_angsuran }}</td>
+          <td>{{ t.pinjaman.anggota.nama }}</td>
+          <td>{{ t.jatuh_tempo.strftime('%d-%m-%Y') }}</td>
+          <td class="text-danger fw-semibold">{{ (today - t.jatuh_tempo).days }} hari</td>
+          <td>{{ (t.pokok_tagihan + t.bunga_tagihan)|rupiah }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-success py-3">Tidak ada tunggakan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

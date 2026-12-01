@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: koperasi-simpan-pinjam
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask db upgrade && gunicorn "app:create_app()" --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Isi manual dengan connection string PostgreSQL dari Neon
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_NAMA
+        value: Administrator Koperasi
+      - key: ADMIN_PASSWORD
+        sync: false # Isi manual di Render Dashboard

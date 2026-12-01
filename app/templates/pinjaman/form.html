@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Ajukan Pinjaman{% endblock %}
+{% block page_title %}Pengajuan Pinjaman Baru{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width: 600px;">
+  <div class="card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Anggota Aktif</label>
+        <select name="anggota_id" class="form-select" required>
+          <option value="">-- Pilih Anggota --</option>
+          {% for a in anggota_list %}
+          <option value="{{ a.id }}">{{ a.kode_anggota }} - {{ a.nama }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Jumlah Pokok Pinjaman (Rp)</label>
+        <input type="number" name="jumlah_pokok" class="form-control" min="100000" step="50000" required>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Tenor (Bulan)</label>
+          <input type="number" name="tenor_bulan" class="form-control" min="1" max="60" value="6" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Bunga Flat (% / Bulan)</label>
+          <input type="text" name="bunga_persen" class="form-control" value="1.5" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Catatan / Tujuan Pinjaman</label>
+        <textarea name="catatan" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kirim Pengajuan</button>
+        <a href="{{ url_for('pinjaman.list_pinjaman') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

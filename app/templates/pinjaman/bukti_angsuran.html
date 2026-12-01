@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Bukti Angsuran {{ ang.kode_angsuran }}{% endblock %}
+{% block page_title %}Bukti Pembayaran Angsuran{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mx-auto" style="max-width: 560px;">
+  <div class="card-body p-4">
+    <div class="text-center border-bottom pb-3 mb-3">
+      <h5 class="fw-bold mb-0">KOPERASI SIMPAN PINJAM DIGITAL</h5>
+      <small class="text-muted">Bukti Pembayaran Angsuran</small>
+    </div>
+    <table class="table table-borderless table-sm">
+      <tr><td class="text-muted">Kode Angsuran</td><td class="fw-semibold text-end">{{ ang.kode_angsuran }}</td></tr>
+      <tr><td class="text-muted">Kode Pinjaman</td><td class="text-end">{{ ang.pinjaman.kode_pinjaman }} (Ke-{{ ang.angsuran_ke }})</td></tr>
+      <tr><td class="text-muted">Anggota</td><td class="text-end">{{ ang.pinjaman.anggota.kode_anggota }} - {{ ang.pinjaman.anggota.nama }}</td></tr>
+      <tr><td class="text-muted">Tanggal Bayar</td><td class="text-end">{{ ang.tanggal_bayar.strftime('%d-%m-%Y') if ang.tanggal_bayar else '-' }}</td></tr>
+      <tr><td class="text-muted">Pokok + Bunga</td><td class="text-end">{{ (ang.pokok_tagihan + ang.bunga_tagihan)|rupiah }}</td></tr>
+      <tr><td class="text-muted">Denda</td><td class="text-end">{{ ang.denda|rupiah }}</td></tr>
+      <tr><td class="text-muted">Total Dibayar</td><td class="fw-bold fs-5 text-end">{{ ang.total_bayar|rupiah }}</td></tr>
+      <tr><td class="text-muted">Sisa Tagihan Pinjaman</td><td class="fw-semibold text-end">{{ ang.pinjaman.sisa_tagihan|rupiah }}</td></tr>
+    </table>
+    <div class="d-flex gap-2 mt-3 no-print">
+      <button onclick="window.print()" class="btn btn-primary w-100"><i class="bi bi-printer me-1"></i>Cetak Bukti</button>
+      <a href="{{ url_for('pinjaman.detail', pinjaman_id=ang.pinjaman_id) }}" class="btn btn-outline-secondary w-100">Kembali</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

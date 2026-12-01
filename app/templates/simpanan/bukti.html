@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Bukti Transaksi {{ trx.kode_transaksi }}{% endblock %}
+{% block page_title %}Bukti Transaksi Simpanan{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mx-auto" style="max-width: 560px;">
+  <div class="card-body p-4">
+    <div class="text-center border-bottom pb-3 mb-3">
+      <h5 class="fw-bold mb-0">KOPERASI SIMPAN PINJAM DIGITAL</h5>
+      <small class="text-muted">Bukti Transaksi Simpanan</small>
+    </div>
+    <table class="table table-borderless table-sm">
+      <tr><td class="text-muted">Kode Transaksi</td><td class="fw-semibold text-end">{{ trx.kode_transaksi }}</td></tr>
+      <tr><td class="text-muted">Tanggal</td><td class="text-end">{{ trx.created_at.strftime('%d-%m-%Y %H:%M') }}</td></tr>
+      <tr><td class="text-muted">Anggota</td><td class="text-end">{{ trx.anggota.kode_anggota }} - {{ trx.anggota.nama }}</td></tr>
+      <tr><td class="text-muted">Jenis / Tipe</td><td class="text-end text-capitalize">{{ trx.jenis }} ({{ trx.tipe }})</td></tr>
+      <tr><td class="text-muted">Nominal</td><td class="fw-bold fs-5 text-end">{{ trx.nominal|rupiah }}</td></tr>
+      <tr><td class="text-muted">Saldo Setelah Transaksi</td><td class="fw-semibold text-end">{{ trx.saldo_setelah|rupiah }}</td></tr>
+      <tr><td class="text-muted">Petugas</td><td class="text-end">{{ trx.petugas.nama_lengkap }}</td></tr>
+    </table>
+    <div class="d-flex gap-2 mt-3 no-print">
+      <button onclick="window.print()" class="btn btn-primary w-100"><i class="bi bi-printer me-1"></i>Cetak Bukti</button>
+      <a href="{{ url_for('simpanan.list_simpanan') }}" class="btn btn-outline-secondary w-100">Kembali</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
